@@ -25,10 +25,31 @@ Direct SQLite access using [GRDB.swift](https://github.com/groue/GRDB.swift) - t
 |----------|-----|
 | Type-safe @Table models | SQLiteData |
 | CloudKit sync needed | SQLiteData |
+| Aggregates (count, sum, group by) | SQLiteData |
 | Complex joins (4+ tables) | GRDB |
 | Window functions (ROW_NUMBER, RANK) | GRDB |
 | Performance-critical raw SQL | GRDB |
 | Reactive queries (ValueObservation) | GRDB |
+
+## When NOT to Use GRDB
+
+**If your project uses SQLiteData, prefer StructuredQueries over GRDB's query interface:**
+
+```swift
+// WRONG - GRDB patterns don't work with SQLiteData
+let rows = try Item
+    .select(Column("categoryId"), count(Column("categoryId")))
+    .group(Column("categoryId"))
+    .fetchAll(db)
+
+// CORRECT - StructuredQueries (via SQLiteData)
+let rows = try Item
+    .group { $0.categoryId }
+    .select { ($0.categoryId, $0.categoryId.count()) }
+    .fetchAll(db)
+```
+
+SQLiteData wraps StructuredQueries (Point-Free), which provides type-safe aggregates, grouping, and joins. Only drop down to raw GRDB when StructuredQueries can't express your query (window functions, 4+ table joins, etc.).
 
 ## Core Workflow
 
