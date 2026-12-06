@@ -5,56 +5,33 @@ description: Use when writing async/await code, enabling strict concurrency, fix
 
 # Modern Swift (6.2+)
 
-Swift 6.2 introduces strict compile-time concurrency checking with async/await, actors, and Sendable constraints that prevent data races at compile time instead of runtime. This is the foundation of safe concurrent Swift.
+Swift 6.2 concurrency specifics and migration guidance. General async/await, actor, and TaskGroup usage is assumed knowledge.
 
-## Overview
+## Defaults
 
-Modern Swift replaces older concurrency patterns (completion handlers, DispatchQueue, locks) with compiler-enforced safety. The core principle: if it compiles with strict concurrency enabled, it cannot have data races.
-
-## Quick Reference
-
-| Need | Use | NOT |
-|------|-----|-----|
-| Async operation | `async/await` | Completion handlers |
-| Main thread work | `@MainActor` | `DispatchQueue.main` |
-| Shared mutable state | `actor` | Locks, serial queues |
-| Parallel tasks | `TaskGroup` | `DispatchGroup` |
-| Thread safety | `Sendable` | `@unchecked` everywhere |
-
-## Core Workflow
-
-When writing async Swift code:
-1. Mark async functions with `async`, call with `await`
-2. Apply `@MainActor` to view models and UI-updating code
-3. Use `actor` instead of locks for shared mutable state
-4. Check `Task.isCancelled` or call `Task.checkCancellation()` in loops
-5. Enable strict concurrency in Package.swift for compile-time safety
+- Start single-threaded (main actor). Add `@concurrent` or actors only when profiling shows a need.
+- With `NonisolatedNonsendingByDefault` (on under Xcode 26's Approachable Concurrency setting), nonisolated async functions run on the caller's actor; use `@concurrent` to explicitly move work off it. Default main-actor isolation is a separate setting (`-default-isolation MainActor`).
+- Prefer `async`/`await` over completion handlers, `@MainActor` over `DispatchQueue.main`, actors over locks, `TaskGroup` over `DispatchGroup`.
 
 ## Reference Loading Guide
 
-**ALWAYS load reference files if there is even a small chance the content may be required.** It's better to have the context than to miss a pattern or make a mistake.
+Load the references relevant to the task at hand.
 
 | Reference | Load When |
 |-----------|-----------|
-| **[Concurrency Essentials](references/concurrency-essentials.md)** | Writing async code, converting completion handlers, using `await` |
-| **[Swift 6 Concurrency](references/swift6-concurrency.md)** | Using `@concurrent`, `nonisolated(unsafe)`, or actor patterns |
-| **[Task Groups](references/task-groups.md)** | Running multiple async operations in parallel |
-| **[Task Cancellation](references/task-cancellation.md)** | Implementing long-running or cancellable operations |
+| **[Swift 6 Concurrency](references/swift6-concurrency.md)** | Using `@concurrent`, `nonisolated(unsafe)`, isolated conformances, or actor patterns |
 | **[Strict Concurrency](references/strict-concurrency.md)** | Enabling Swift 6 strict mode or fixing Sendable errors |
-| **[Macros](references/macros.md)** | Using or understanding Swift macros like `@Observable` |
-| **[Modern Attributes](references/modern-attributes.md)** | Migrating legacy code or using `@preconcurrency`, `@backDeployed` |
-| **[Migration Patterns](references/migration-patterns.md)** | Modernizing delegate patterns or UIKit views |
+| **[Modern Attributes](references/modern-attributes.md)** | Using `@preconcurrency`, `@backDeployed`, `package`, `noasync` |
+| **[Migration Patterns](references/migration-patterns.md)** | Modernizing completion handlers, delegates, or UIKit code |
 
 ## Common Mistakes
 
-1. **`@unchecked Sendable` as a quick fix** — Using `@unchecked Sendable` to silence compiler errors means you've opted out of safety. If the error persists after `@unchecked`, your code has a potential data race. Fix the underlying issue instead.
+1. **`@unchecked Sendable` as a quick fix** — It opts out of compiler checking and hides real data races. Fix the underlying isolation instead.
 
-2. **Missing `await` at call sites** — Forgetting `await` when calling async functions is a compiler error, but checking `Task.isCancelled` in a loop without calling `Task.checkCancellation()` silently ignores cancellation.
+2. **`isCancelled` checks that don't stop work** — Checking `Task.isCancelled` without returning or throwing silently ignores cancellation. Prefer `try Task.checkCancellation()` in loops.
 
-3. **Capturing `self` in async blocks without `weak`** — Holding a strong reference to `self` in a long-running async task prevents deinit. Always use `[weak self]` in closures or use `.task` which auto-manages the lifecycle.
+3. **Long-lived tasks retaining `self`** — An unstructured `Task` that loops or awaits indefinitely keeps `self` alive. Use `[weak self]` there, or SwiftUI's `.task`, which cancels with the view's lifetime. Short-lived tasks don't need it.
 
-4. **Not checking task cancellation** — Long-running operations should regularly check `Task.isCancelled` or call `Task.checkCancellation()`, otherwise cancellation signals are ignored.
+4. **Missing `@MainActor` on UI types and test suites** — `@Observable` models driving UI and test suites that touch them need main-actor isolation unless the module defaults to it.
 
-5. **Forgetting `@MainActor` on UI code and test suites** — Main test struct and view models that update `@Published` properties need `@MainActor`. Forgetting it silently allows cross-thread mutations. Apply `@MainActor` to: view models, view structs, main test structs, and any type that touches UI.
-
-6. **Actor re-entrancy surprises** — `await` inside an actor method can release the lock temporarily. Another task may modify actor state. Design actor methods assuming state can change between `await` points.
+5. **Actor re-entrancy** — State can change across any `await` inside an actor method. Re-check invariants after each suspension point.

@@ -9,13 +9,14 @@ SQLiteData provides type-safe SQLite access through Swift macros, simplifying da
 
 ## Reference Loading Guide
 
-**ALWAYS load reference files if there is even a small chance the content may be required.** It's better to have the context than to miss a pattern or make a mistake.
+Load the references relevant to the task at hand.
 
 | Reference | Load When |
 |-----------|-----------|
 | **[Table Models](references/models.md)** | Defining tables with `@Table`, setting up primary keys, columns, or enums |
 | **[Queries - Basics](references/queries-basics.md)** | Using `@FetchAll`, `@FetchOne`, `@Selection`, filtering, ordering, or joins |
 | **[Queries - Advanced](references/queries-advanced.md)** | Using `@Fetch` with `FetchKeyRequest`, dynamic queries, recursive CTEs, or direct reads |
+| **[Aggregates & Batch Fetching](references/aggregates.md)** | Using `.count()`, `.sum()`, `.group()` aggregates, or batch fetching to avoid N+1 queries |
 | **[Writes](references/writes.md)** | Inserting, updating, upserting, deleting records, or managing transactions |
 | **[Views - SwiftUI](references/views-swiftui.md)** | Using `@FetchAll`/`@FetchOne` in SwiftUI views, `@Observable` models, or animations |
 | **[Views - Integration](references/views-integration.md)** | UIKit integration, dynamic query loading, TCA integration, or `observe {}` |
@@ -38,7 +39,7 @@ When working with SQLiteData:
 
 ## Common Mistakes
 
-1. **N+1 query patterns** — Loading records one-by-one in a loop (e.g., fetching user then fetching all their posts separately) kills performance. Use joins or batch fetches instead.
+1. **N+1 query patterns** — Using `@Fetch` per row in list views kills performance. Use batch fetches with `.group()` and `.count()` instead. See [Aggregates & Batch Fetching](references/aggregates.md).
 
 2. **Missing migrations on schema changes** — Modifying `@Table` without creating a migration causes crashes at runtime. Always create migrations for schema changes before deploying.
 

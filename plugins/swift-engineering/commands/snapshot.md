@@ -1,4 +1,5 @@
-description: Asks Claude to generate a snapshot summary for a future session. Writes it to file. It can then be read by the `resume-snapshot` command.
+---
+description: Asks Claude to generate a snapshot summary for a future session. Writes it to file. It can then be read by the `restore-snapshot` command.
 disable-model-invocation: true
 ---
 

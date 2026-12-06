@@ -132,16 +132,6 @@ import MyModule
 
 **Warning**: `@_exported` is underscored = not stable API. Use sparingly.
 
-## Macro Attributes
-
-See [macros.md](macros.md) for:
-- `@attached(member)`
-- `@attached(peer)`
-- `@attached(accessor)`
-- `@attached(memberAttribute)`
-- `@attached(conformance)`
-- `@freestanding(expression)`
-
 ## Migration Patterns
 
 ### Swift 5.x to Swift 6

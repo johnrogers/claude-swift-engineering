@@ -141,12 +141,10 @@ struct ProfileView: View {
 
 ## Deprecated API Replacements
 
-Always check Sosumi MCP server for current API status and replacements:
-
 | Deprecated | Modern Replacement |
 |-----------|-------------------|
 | `UIApplication.shared.keyWindow` | `UIApplication.shared.connectedScenes` |
 | `UIDevice.current.name` | Privacy manifest required |
 | `URLSession.dataTask` | `URLSession.data(from:)` |
 
-Use Sosumi to verify deprecation status and find migration guides for 2025.
+Verify deprecation status against current Apple documentation; this list is not exhaustive.

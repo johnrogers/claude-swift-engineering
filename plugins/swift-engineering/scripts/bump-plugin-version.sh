@@ -40,6 +40,14 @@ NEW_VERSION="$MAJOR.$MINOR.$PATCH"
 jq --arg version "$NEW_VERSION" '.version = $version' "$PLUGIN_FILE" > "$PLUGIN_FILE.tmp"
 mv "$PLUGIN_FILE.tmp" "$PLUGIN_FILE"
 
+MARKETPLACE_FILE="$(dirname "$PLUGIN_FILE")/../../../.claude-plugin/marketplace.json"
+
+if [ -f "$MARKETPLACE_FILE" ]; then
+  jq --arg version "$NEW_VERSION" '(.plugins[] | select(.name == "swift-engineering") | .version) = $version' "$MARKETPLACE_FILE" > "$MARKETPLACE_FILE.tmp"
+  mv "$MARKETPLACE_FILE.tmp" "$MARKETPLACE_FILE"
+  echo "Updated marketplace.json to version $NEW_VERSION"
+fi
+
 # Update plugin README with new version
 PLUGIN_README="$SCRIPT_DIR/../README.md"
 
