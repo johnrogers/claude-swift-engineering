@@ -9,7 +9,7 @@ Systematic debugging workflows for iOS/macOS development. These patterns help id
 
 ## Reference Loading Guide
 
-**ALWAYS load reference files if there is even a small chance the content may be required.** It's better to have the context than to miss a pattern or make a mistake.
+Load the references relevant to the task at hand.
 
 | Reference | Load When |
 |-----------|-----------|

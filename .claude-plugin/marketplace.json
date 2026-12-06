@@ -5,19 +5,28 @@
   },
   "source": {
     "source": "github",
-    "repo": "claude-swift-engineering"
+    "repo": "johnrogers/claude-swift-engineering"
   },
   "owner": {
     "name": "John Rogers"
   },
-  "repository": "https://github.com/johnrogers/",
+  "repository": "https://github.com/johnrogers/claude-swift-engineering",
   "license": "MIT",
-  "keywords": ["swift", "engineering", "mobile", "ios", "watchos", "software development", "software engineering", "tca"],
+  "keywords": [
+    "swift",
+    "engineering",
+    "mobile",
+    "ios",
+    "watchos",
+    "software development",
+    "software engineering",
+    "tca"
+  ],
   "plugins": [
     {
       "name": "swift-engineering",
-      "description": "A collection of agents and commands to aid in the planning, implementation, documentation and testing of Swift/TCA code.",
-      "version": "0.1.0",
+      "description": "Modern Swift/SwiftUI development toolkit: skills for Swift 6 concurrency, SwiftUI, TCA, SQLiteData/GRDB, testing, and Apple platform APIs, plus agents for planning, implementing, reviewing, testing, and documenting Swift features.",
+      "version": "0.2.0",
       "author": {
         "name": "John Rogers (@johnrogers)"
       },
