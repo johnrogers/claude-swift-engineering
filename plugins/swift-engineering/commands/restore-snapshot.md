@@ -1,3 +1,4 @@
+---
 description: Resume work from a previous session snapshot. Reads the snapshot file and then deletes it when done.
 disable-model-invocation: true
 ---
