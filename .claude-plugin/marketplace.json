@@ -26,7 +26,7 @@
     {
       "name": "swift-engineering",
       "description": "Modern Swift/SwiftUI development toolkit: skills for Swift 6 concurrency, SwiftUI, TCA, SQLiteData/GRDB, testing, and Apple platform APIs, plus agents for planning, implementing, reviewing, testing, and documenting Swift features.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "author": {
         "name": "John Rogers (@johnrogers)"
       },
